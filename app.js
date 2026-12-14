@@ -1,5 +1,5 @@
 /*
- * FM231 Selling Lab — UI. Vanilla JS, no libraries.
+ * FM231 Review Notes — UI. Vanilla JS, no libraries.
  * All learning content lives in content.js; all questions in questions.js.
  */
 (function () {
@@ -92,11 +92,11 @@
     x: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 5l10 10M15 5L5 15" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/></svg>',
     up: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 12l5-5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
     down: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M5 8l5 5 5-5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    arrow: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 10h11M11 5l5 5-5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    back: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M16 10H5M9 5l-5 5 5 5" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    warn: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M10 3l8 14H2z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/><path d="M10 8v4M10 14.5v.5" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>',
-    shuffle: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M3 6h3c4 0 5 8 9 8h2M3 14h3c1.6 0 2.7-1.3 3.6-2.8M14 4l3 2-3 2M14 12l3 2-3 2M11.4 8.8C12.3 7.3 13.4 6 15 6h2" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>',
-    flip: '<svg class="icon" viewBox="0 0 20 20" aria-hidden="true" focusable="false"><path d="M4 8a6 6 0 0 1 11-2M16 12a6 6 0 0 1-11 2M15 2v4h-4M5 18v-4h4" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>'
+    arrow: '<span aria-hidden="true">→</span>',
+    back: '<span aria-hidden="true">←</span>',
+    warn: '',
+    shuffle: '',
+    flip: ''
   };
 
   // Correct / wrong / neutral marker — never color alone.
@@ -149,7 +149,7 @@
         title = viewNotFound();
     }
     setNav(["home", "learn", "practice", "final-check"].includes(section) ? section : "");
-    document.title = title + " · FM231 Selling Lab";
+    document.title = title + " · FM231 Review Notes";
     if (!firstRender) {
       window.scrollTo(0, 0);
       const h1 = app.querySelector("h1");
@@ -160,16 +160,15 @@
 
   /* ───────────────────────── Home ───────────────────────── */
   function viewHome() {
-    const steps = C.sellingProcess
+    const process = C.sellingProcess
       .map((s) => {
-        const weeks = s.weeks.length
-          ? s.weeks.map((w) => '<span class="chip chip-w' + w + '">Wk ' + w + "</span>").join("")
-          : "";
+        const weeks = s.weeks.map((w) => '<span class="chip chip-w' + w + '">Wk ' + w + "</span>").join("");
         return (
-          '<li class="step' + (s.focus ? " is-focus" : "") + '">' +
-          '<span class="step-n" aria-hidden="true">' + s.n + "</span>" +
-          '<span class="step-label"><span class="visually-hidden">Step ' + s.n + ": </span>" + esc(s.label) + "</span>" +
-          '<span class="step-weeks">' + weeks + (s.focus ? '<span class="visually-hidden"> (covered in this review)</span>' : "") + "</span>" +
+          '<li class="' + (s.focus ? "is-focus" : "") + '">' +
+          '<span class="dot" aria-hidden="true">' + s.n + "</span>" +
+          '<span class="p-label"><span class="visually-hidden">Step ' + s.n + ": </span><span>" + esc(s.label) + "</span>" +
+          (s.focus ? '<span class="visually-hidden"> (in Weeks 8–12)</span>' : "") + "</span>" +
+          '<span class="p-weeks">' + weeks + "</span>" +
           "</li>"
         );
       })
@@ -179,47 +178,59 @@
       .map((w) => {
         const topics = topicsOfWeek(w.n);
         const done = topics.filter((t) => state.reviewed[t.slug]).length;
-        const pct = Math.round((done / topics.length) * 100);
         return (
-          '<article class="card week-card w' + w.n + '">' +
-          '<p class="eyebrow"><span class="chip chip-w' + w.n + '">Week ' + w.n + "</span> " + esc(w.chapter) + " · " + esc(w.step) + "</p>" +
+          '<article class="index-card">' +
+          '<span class="tape w' + w.n + '">Week ' + w.n + " · " + esc(w.chapter) + "</span>" +
           "<h3>" + esc(w.title) + "</h3>" +
-          '<p class="muted">' + topics.length + (topics.length === 1 ? " topic" : " topics") + ": " +
-          topics.map((t) => esc(t.id)).join(", ") + "</p>" +
-          '<div class="progress" role="progressbar" aria-label="Week ' + w.n + ' topics reviewed" aria-valuemin="0" aria-valuemax="' + topics.length + '" aria-valuenow="' + done + '">' +
-          '<span style="width:' + pct + '%"></span></div>' +
-          '<p class="progress-text">' + done + " of " + topics.length + " reviewed</p>" +
-          '<div class="btn-row">' +
-          '<a class="btn btn-secondary" href="#/learn/week-' + w.n + '">Learn</a>' +
-          '<a class="btn btn-ghost" href="#/practice/flashcards?week=' + w.n + '">Practice</a>' +
-          "</div></article>"
+          '<ul class="topic-links">' +
+          topics
+            .map(
+              (t) =>
+                '<li><a href="#/learn/' + t.slug + '"><span class="t-id">' + esc(t.id) + '</span><span class="t-title">' + esc(t.title) + "</span>" +
+                (state.reviewed[t.slug] ? '<span class="t-read">done</span>' : "") + "</a></li>"
+            )
+            .join("") +
+          "</ul>" +
+          '<p class="card-foot"><span class="count">' + done + " of " + topics.length + " reviewed</span>" +
+          '<a href="#/practice/flashcards?week=' + w.n + '">Flashcards for Week ' + w.n + "</a></p>" +
+          "</article>"
         );
       })
       .join("");
 
-    const total = C.topics.length;
-    const reviewed = C.topics.filter((t) => state.reviewed[t.slug]).length;
-
     app.innerHTML =
-      '<section class="hero">' +
-      '<p class="eyebrow">' + esc(C.course.code + " " + C.course.name + " · " + C.course.professor + " · " + C.course.term) + "</p>" +
-      '<h1 tabindex="-1">Read it. Practice it. Check it.</h1>' +
-      '<p class="lede">An interactive review of ' + esc(C.course.range) + " — 16 topics, from planning the sales call to meeting objections. " +
-      reviewed + " of " + total + " topic pages reviewed so far.</p>" +
-      '<div class="btn-row"><a class="btn btn-primary" href="#/learn">Start learning</a><a class="btn btn-ghost" href="#/practice">Go to practice</a></div>' +
+      '<section class="cover">' +
+      '<p class="cover-meta">' + esc(C.course.code + " · " + C.course.name + " · " + C.course.term) + "</p>" +
+      '<h1 tabindex="-1">Final review notes, Weeks 8–12</h1>' +
+      "<p>I put these notes together to review the second half of " + esc(C.course.professor) + "’s FM231 — everything from planning a sales call to handling objections. " +
+      "Each topic starts with the one line worth remembering, then the details, with tables where comparing things helps.</p>" +
+      "<p>Once the notes made sense, I turned them into practice: flashcards, short matching drills, and an objection-handling role-play.</p>" +
+      '<p class="signature">— Juha</p>' +
       "</section>" +
+
+      '<section class="section" aria-labelledby="how-h">' +
+      '<div class="section-head"><h2 id="how-h">How I’d use this</h2></div>' +
+      '<ol class="how-list">' +
+      '<li><a href="#/learn">Read the notes</a> one week at a time. Tick “reviewed” at the bottom of each topic so you can see what’s left.</li>' +
+      '<li>Drill the parts you have to memorize: <a href="#/practice/flashcards">flashcards</a> for the lists, <a href="#/practice/method-matcher">Method Matcher</a> and <a href="#/practice/approach-picker">Approach Picker</a> for telling things apart.</li>' +
+      '<li>Do the <a href="#/practice/objection-dojo">Objection Dojo</a> for Week 12 — it’s the closest thing here to a real sales conversation.</li>' +
+      '<li>Take the <a href="#/final-check">Final Check</a>: 20 questions, at least one from every topic.</li>' +
+      "</ol></section>" +
+
       '<section class="section" aria-labelledby="process-h">' +
-      '<h2 id="process-h">Where Weeks 8–12 fit in the selling process</h2>' +
-      '<p class="muted">Highlighted: steps 2–7, the focus of this review. ' + esc(C.sellingProcessNote) + "</p>" +
-      '<ol class="timeline">' + steps + "</ol>" +
+      '<div class="section-head"><h2 id="process-h">The big picture</h2><span class="hand">the 10-step selling process</span></div>' +
+      '<ol class="process">' + process + "</ol>" +
+      '<p class="process-note">Weeks 8–12 = steps 2–7 (highlighted). ' + esc(C.sellingProcessNote) + "</p>" +
       "</section>" +
+
       '<section class="section" aria-labelledby="weeks-h">' +
-      '<h2 id="weeks-h">Weeks 8–12</h2>' +
+      '<div class="section-head"><h2 id="weeks-h">Notes by week</h2></div>' +
       '<div class="week-grid">' + weekCards + "</div>" +
       "</section>" +
-      '<section class="cta-band" aria-labelledby="cta-h">' +
-      '<div><h2 id="cta-h">Ready to check yourself?</h2><p>20 questions drawn from every topic. ' + esc(bestText("final")) + ".</p></div>" +
-      '<a class="btn btn-primary btn-lg" href="#/final-check">Start the Final Check ' + ICON.arrow + "</a>" +
+
+      '<section class="final-cta" aria-labelledby="cta-h">' +
+      '<div><h2 id="cta-h">Final Check</h2><p>20 questions from every topic. ' + esc(bestText("final")) + ".</p></div>" +
+      '<a class="btn btn-primary btn-lg" href="#/final-check">Start the Final Check</a>' +
       "</section>";
     return "Home";
   }
@@ -306,27 +317,26 @@
     const reviewed = !!state.reviewed[topic.slug];
 
     const confuse = topic.confuse && topic.confuse.length
-      ? '<aside class="confuse" aria-labelledby="confuse-h"><h2 id="confuse-h">' + ICON.warn + " Easy to confuse</h2><ul>" +
+      ? '<aside class="confuse" aria-labelledby="confuse-h"><h2 id="confuse-h">Easy to confuse</h2><ul>' +
         topic.confuse.map((c) => "<li>" + fmt(c) + "</li>").join("") + "</ul></aside>"
       : "";
 
     app.innerHTML =
       '<div class="learn-layout">' +
-      '<nav class="toc toc-desktop" aria-label="Topics">' + tocHTML(topic) + "</nav>" +
+      '<nav class="toc toc-desktop" aria-label="Topics"><p class="toc-head">Contents</p>' + tocHTML(topic) + "</nav>" +
       '<article class="topic w' + topic.week + '">' +
-      '<details class="toc toc-mobile"><summary>All topics (' + C.topics.length + " pages)</summary>" +
+      '<details class="toc toc-mobile"><summary>Contents — all 16 topics</summary>' +
       '<nav aria-label="Topics">' + tocHTML(topic) + "</nav></details>" +
       '<header class="topic-head">' +
       '<p class="eyebrow"><span class="chip chip-w' + topic.week + '">Week ' + topic.week + "</span> " + esc(w.chapter) + " · " + esc(topicLabel(topic)) + "</p>" +
       '<h1 tabindex="-1">' + esc(topic.title) + "</h1>" +
       "</header>" +
-      '<div class="takeaway"><p class="takeaway-label">One-line takeaway</p><p class="takeaway-text">' + fmt(topic.takeaway) + "</p></div>" +
+      '<div class="takeaway"><p class="takeaway-label">If you remember one line</p><p class="takeaway-text">' + fmt(topic.takeaway) + "</p></div>" +
       '<div class="topic-body">' + topic.blocks.map(blockHTML).join("") + "</div>" +
       confuse +
       '<div class="topic-actions">' +
-      '<button type="button" class="btn ' + (reviewed ? "btn-done" : "btn-secondary") + '" id="review-btn" aria-pressed="' + reviewed + '">' +
-      (reviewed ? ICON.check + " Reviewed" : "Mark as reviewed") + "</button>" +
-      '<a class="btn btn-ghost" href="' + esc(topic.practice) + '">Practice this topic ' + ICON.arrow + "</a>" +
+      '<label class="review-check"><input type="checkbox" id="review-btn"' + (reviewed ? " checked" : "") + "> Mark as reviewed</label>" +
+      '<a href="' + esc(topic.practice) + '">Practice this topic ' + ICON.arrow + "</a>" +
       "</div>" +
       '<nav class="pager" aria-label="Previous and next topic">' +
       (prev ? '<a href="#/learn/' + prev.slug + '" class="pager-link">' + ICON.back + '<span><small>Previous</small>' + esc(prev.id + ". " + prev.title) + "</span></a>" : "<span></span>") +
@@ -334,14 +344,11 @@
       "</nav>" +
       "</article></div>";
 
-    document.getElementById("review-btn").addEventListener("click", function () {
-      const now = !state.reviewed[topic.slug];
+    document.getElementById("review-btn").addEventListener("change", function () {
+      const now = this.checked;
       if (now) state.reviewed[topic.slug] = true;
       else delete state.reviewed[topic.slug];
       saveStore();
-      this.setAttribute("aria-pressed", String(now));
-      this.className = "btn " + (now ? "btn-done" : "btn-secondary");
-      this.innerHTML = now ? ICON.check + " Reviewed" : "Mark as reviewed";
       // refresh check marks in the tables of contents
       app.querySelectorAll('.toc a[href="#/learn/' + topic.slug + '"]').forEach((a) => {
         const d = a.querySelector(".toc-done");
@@ -354,17 +361,17 @@
 
   /* ───────────────────────── Practice hub ───────────────────────── */
   const MODES = [
-    { slug: "flashcards", name: "Flashcards", desc: "Terms on the front, definitions and lists on the back. Filter by week; keep a queue of cards to see again.", best: null },
-    { slug: "order-it", name: "Order It", desc: "Put the steps that must happen in order back in order — selling process, mental steps, objection handling and more.", best: null },
-    { slug: "method-matcher", name: "Method Matcher", desc: "Read a selling situation and pick the right presentation method out of four.", best: "method" },
-    { slug: "approach-picker", name: "Approach Picker", desc: "Read an opening line and name the approach technique — and its category.", best: "approach" },
-    { slug: "smart-fab", name: "SMART & FAB Fixer", desc: "Spot what a call objective is missing, and choose the FAB that speaks to a reseller.", best: null },
-    { slug: "objection-dojo", name: "Objection Dojo", desc: "Classify the objection, name the technique, then see a six-step model answer.", best: "objection", star: true }
+    { slug: "flashcards", name: "Flashcards", desc: "Terms and lists. Flip, then keep or send it back to the pile.", best: null },
+    { slug: "order-it", name: "Order It", desc: "Steps that have to be in order — the selling process, the mental steps, objection handling.", best: null },
+    { slug: "method-matcher", name: "Method Matcher", desc: "A selling situation → which of the four presentation methods?", best: "method" },
+    { slug: "approach-picker", name: "Approach Picker", desc: "An opening line → which approach technique?", best: "approach" },
+    { slug: "smart-fab", name: "SMART & FAB Fixer", desc: "What’s missing from this call objective? Which FAB works for a reseller?", best: null },
+    { slug: "objection-dojo", name: "Objection Dojo", desc: "A buyer objects. Classify it, name the seller’s technique, then read the six-step answer.", best: "objection", note: "start here if you’re short on time" }
   ];
 
   function practiceHead(title, intro) {
     return (
-      '<a class="back-link" href="#/practice">' + ICON.back + " All practice modes</a>" +
+      '<a class="back-link" href="#/practice">' + ICON.back + " Practice</a>" +
       '<h1 tabindex="-1">' + esc(title) + "</h1>" +
       (intro ? '<p class="lede">' + intro + "</p>" : "")
     );
@@ -391,18 +398,18 @@
     }
     app.innerHTML =
       '<h1 tabindex="-1">Practice</h1>' +
-      '<p class="lede">Six ways to practice. Each one draws only on the course content in Learn.</p>' +
-      '<div class="mode-grid">' +
+      '<p class="lede">Everything here comes from the notes — no new material.</p>' +
+      '<ol class="mode-list">' +
       MODES.map(
         (m, i) =>
-          '<a class="card mode-card' + (m.star ? " is-star" : "") + '" href="#/practice/' + m.slug + '">' +
-          '<span class="mode-n" aria-hidden="true">' + (i + 1) + "</span>" +
-          "<h2>" + esc(m.name) + (m.star ? ' <span class="badge">Core mode</span>' : "") + "</h2>" +
-          "<p>" + esc(m.desc) + "</p>" +
-          (m.best ? '<p class="muted small">' + esc(bestText(m.best)) + "</p>" : "") +
-          '<span class="mode-go">Start ' + ICON.arrow + "</span></a>"
+          '<li><a href="#/practice/' + m.slug + '">' +
+          '<span class="m-n" aria-hidden="true">' + (i + 1) + "</span>" +
+          '<span class="m-name">' + esc(m.name) + (m.note ? '<span class="m-note">' + esc(m.note) + "</span>" : "") + "</span>" +
+          (m.best ? '<span class="m-best">' + esc(bestText(m.best)) + "</span>" : "") +
+          '<span class="m-desc">' + esc(m.desc) + "</span>" +
+          "</a></li>"
       ).join("") +
-      "</div>";
+      "</ol>";
     return "Practice";
   }
 
@@ -433,7 +440,7 @@
     }
 
     app.innerHTML =
-      practiceHead("Flashcards", "Flip a card, then choose <strong>Got it</strong> (remove it) or <strong>Again</strong> (send it to the back of the queue).") +
+      practiceHead("Flashcards", "Flip the card. <strong>Got it</strong> takes it out of the pile; <strong>Again</strong> puts it at the back.") +
       '<div class="toolbar">' +
       '<div class="seg" role="group" aria-label="Filter by week" id="fc-weeks"></div>' +
       '<button type="button" class="btn btn-ghost" id="fc-shuffle">' + ICON.shuffle + " Shuffle</button>" +
@@ -472,7 +479,7 @@
         stage.innerHTML =
           scope +
           '<div class="card done-card" tabindex="-1" id="fc-done">' +
-          "<h2>" + ICON.check + " Deck complete</h2>" +
+          "<h2>That’s the whole pile</h2>" +
           "<p>You cleared all " + fc.total + " cards" + (fc.again ? " — " + fc.again + " needed another look." : " on the first try.") + "</p>" +
           '<div class="btn-row"><button type="button" class="btn btn-primary" id="fc-restart">Restart deck</button>' +
           '<a class="btn btn-ghost" href="#/practice">Other modes</a></div></div>';
@@ -556,7 +563,7 @@
     }
 
     app.innerHTML =
-      practiceHead("Order It", "Use the <strong>up / down</strong> buttons (keyboard: Tab to a button, then Enter) to put each list in the right order, then check.") +
+      practiceHead("Order It", "Move the steps up or down until the order is right, then check.") +
       '<div class="seg seg-wrap" role="group" aria-label="Choose a list" id="ord-lists"></div>' +
       '<div id="ord-stage"></div>';
 
@@ -609,7 +616,7 @@
         '<div class="feedback-slot" id="ord-feedback" tabindex="-1">' +
         (st.checked
           ? '<div class="feedback ' + (correctCount === n ? "is-ok" : "is-bad") + '">' +
-            (correctCount === n ? mark("ok", "Perfect order!") : mark("bad", correctCount + " of " + n + " in the right place")) +
+            (correctCount === n ? mark("ok", "All in order") : mark("bad", correctCount + " of " + n + " in the right place")) +
             (correctCount === n
               ? ""
               : "<p>Move the items marked “Should be #…” and check again, or show the answer.</p>") +
@@ -682,9 +689,9 @@
         const isBest = saveBest(opts.bestKey, d.score, d.order.length);
         el.innerHTML =
           '<div class="card done-card" tabindex="-1" id="drill-done">' +
-          "<h2>Round complete</h2>" +
+          "<h2>Done</h2>" +
           '<p class="big-score">' + d.score + " / " + d.order.length + "</p>" +
-          "<p>" + (isBest ? "New best score!" : esc(bestText(opts.bestKey))) + "</p>" +
+          "<p>" + (isBest ? "That’s your best so far." : esc(bestText(opts.bestKey))) + "</p>" +
           '<div class="btn-row"><button type="button" class="btn btn-primary" id="drill-again">Play again</button>' +
           '<a class="btn btn-ghost" href="#/practice">Other modes</a></div></div>';
         document.getElementById("drill-again").addEventListener("click", () => {
@@ -735,7 +742,7 @@
         '<div class="feedback-slot" id="drill-feedback" tabindex="-1">' +
         (answered
           ? '<div class="feedback ' + (d.chosen === q.answer ? "is-ok" : "is-bad") + '">' +
-            (d.chosen === q.answer ? mark("ok", "Correct!") : mark("bad", "Not quite.")) +
+            (d.chosen === q.answer ? mark("ok", "Right") : mark("bad", "Not quite.")) +
             (opts.afterHTML ? opts.afterHTML(q, d.chosen) : "") +
             "<p>" + fmt(q.explanation) + "</p>" +
             "</div>" +
@@ -771,7 +778,7 @@
   /* ───────────────────────── Method Matcher ───────────────────────── */
   function viewMethod() {
     app.innerHTML =
-      practiceHead("Method Matcher", "Read the situation. Which of the four presentation methods fits best?") +
+      practiceHead("Method Matcher", "Which presentation method fits the situation?") +
       '<details class="hint"><summary>Need a refresher?</summary><p>Memorized: short time, simple product. Formula: similar prospects, repeat purchase. Need-satisfaction: first call, gather information. Problem-solution: complex, several calls, analysis and proposal. <a href="#/learn/t9">Topic 9</a></p></details>' +
       '<div id="drill"></div>';
     drill({
@@ -789,7 +796,7 @@
   /* ───────────────────────── Approach Picker ───────────────────────── */
   function viewApproach() {
     app.innerHTML =
-      practiceHead("Approach Picker", "Which approach technique is this opening? The nine techniques are grouped by category.") +
+      practiceHead("Approach Picker", "Which approach technique is this opening line?") +
       '<div id="drill"></div>';
     const names = [];
     C.approachCategories.forEach((c) => c.techniques.forEach((t) => names.push(t)));
@@ -861,8 +868,8 @@
       if (s.i >= s.order.length) {
         const isBest = saveBest("smart", s.score, s.order.length);
         el.innerHTML =
-          '<div class="card done-card" tabindex="-1" id="drill-done"><h2>Round complete</h2>' +
-          '<p class="big-score">' + s.score + " / " + s.order.length + "</p><p>" + (isBest ? "New best score!" : esc(bestText("smart"))) + "</p>" +
+          '<div class="card done-card" tabindex="-1" id="drill-done"><h2>Done</h2>' +
+          '<p class="big-score">' + s.score + " / " + s.order.length + "</p><p>" + (isBest ? "That’s your best so far." : esc(bestText("smart"))) + "</p>" +
           '<div class="btn-row"><button type="button" class="btn btn-primary" id="smart-again">Play again</button>' +
           '<a class="btn btn-ghost" href="#/practice/smart-fab?tab=fab">Try FAB</a></div></div>';
         document.getElementById("smart-again").addEventListener("click", () => {
@@ -919,7 +926,7 @@
         '<div class="feedback-slot" id="smart-feedback" tabindex="-1">' +
         (s.checked
           ? '<div class="feedback ' + (allRight ? "is-ok" : "is-bad") + '">' +
-            (allRight ? mark("ok", "Correct!") : mark("bad", "Not quite.")) +
+            (allRight ? mark("ok", "Right") : mark("bad", "Not quite.")) +
             "<p><strong>Missing:</strong> " + (missing.length ? missing.map((i) => C.smartLetters[i].word).join(", ") : "nothing — this objective is SMART") + "</p>" +
             "<p>" + fmt(q.explanation) + "</p></div>" +
             '<div class="btn-row"><button type="button" class="btn btn-primary" id="smart-next">' + (s.i + 1 < s.order.length ? "Next " + ICON.arrow : "See results") + "</button></div>"
@@ -967,7 +974,7 @@
     app.innerHTML =
       practiceHead(
         "Objection Dojo",
-        "One objection, three steps: <strong>classify</strong> it, <strong>name the technique</strong> in the seller’s response, then study a <strong>six-step model answer</strong>."
+        "The buyer pushes back. First say what kind of objection it is, then name the technique the seller used, then read how the six-step process plays out."
       ) + '<div id="dojo"></div>';
     const el = document.getElementById("dojo");
 
@@ -997,11 +1004,11 @@
         const score = o.typeScore + o.techScore;
         const isBest = saveBest("objection", score, total);
         el.innerHTML =
-          '<div class="card done-card" tabindex="-1" id="drill-done"><h2>Dojo round complete</h2>' +
+          '<div class="card done-card" tabindex="-1" id="drill-done"><h2>That’s all ten objections</h2>' +
           '<p class="big-score">' + score + " / " + total + "</p>" +
           "<p>Classification: " + o.typeScore + "/" + o.order.length + " · Technique: " + o.techScore + "/" + o.techTotal + "</p>" +
-          "<p>" + (isBest ? "New best score!" : esc(bestText("objection"))) + "</p>" +
-          '<div class="btn-row"><button type="button" class="btn btn-primary" id="dojo-again">Train again</button>' +
+          "<p>" + (isBest ? "That’s your best so far." : esc(bestText("objection"))) + "</p>" +
+          '<div class="btn-row"><button type="button" class="btn btn-primary" id="dojo-again">Go again</button>' +
           '<a class="btn btn-ghost" href="#/learn/t16c">Review Topic 16-C</a></div></div>';
         document.getElementById("dojo-again").addEventListener("click", () => {
           Object.assign(o, { order: shuffle(pool), i: 0, step: 1, typeChoice: null, techChoice: null, shown: 0, typeScore: 0, techScore: 0, techTotal: 0 });
@@ -1019,10 +1026,10 @@
         '<p class="status">Objection ' + (o.i + 1) + " of " + o.order.length + " · Score " + (o.typeScore + o.techScore) + "</p>" +
         stepper(o.step, hasTech) +
         '<div class="card prompt-card objection-card">' +
-        '<p class="prompt-label">Buyer says' + (q.context ? " · " + esc(q.context) : "") + "</p>" +
+        '<p class="prompt-label">Buyer' + (q.context ? " (" + esc(q.context.toLowerCase()) + ")" : "") + "</p>" +
         '<blockquote class="speech speech-buyer">“' + esc(q.prompt) + "”</blockquote>" +
         (o.step >= 2 && hasTech
-          ? '<p class="prompt-label">Seller responds</p><blockquote class="speech speech-seller">“' + esc(q.response) + "”</blockquote>"
+          ? '<p class="prompt-label">You</p><blockquote class="speech speech-seller">“' + esc(q.response) + "”</blockquote>"
           : "") +
         "</div>";
 
@@ -1049,7 +1056,7 @@
         '<div class="feedback-slot" id="fb1" tabindex="-1">' +
         (t1Answered
           ? '<div class="feedback ' + (o.typeChoice === typeCorrect ? "is-ok" : "is-bad") + '">' +
-            (o.typeChoice === typeCorrect ? mark("ok", "Correct!") : mark("bad", "Not quite — it’s " + typeCorrect.toLowerCase() + ".")) +
+            (o.typeChoice === typeCorrect ? mark("ok", "Right") : mark("bad", "Not quite — it’s " + typeCorrect.toLowerCase() + ".")) +
             "<p>" + fmt(q.typeNote) + "</p></div>" +
             (o.step === 1
               ? '<div class="btn-row"><button type="button" class="btn btn-primary" id="to-step2">' +
@@ -1084,7 +1091,7 @@
           '<div class="feedback-slot" id="fb2" tabindex="-1">' +
           (t2Answered
             ? '<div class="feedback ' + (o.techChoice === q.answer ? "is-ok" : "is-bad") + '">' +
-              (o.techChoice === q.answer ? mark("ok", "Correct!") : mark("bad", "Not quite — it’s " + q.choices[q.answer] + ".")) +
+              (o.techChoice === q.answer ? mark("ok", "Right") : mark("bad", "Not quite — it’s " + q.choices[q.answer] + ".")) +
               "<p>" + fmt(q.explanation) + "</p></div>" +
               (o.step === 2 ? '<div class="btn-row"><button type="button" class="btn btn-primary" id="to-step3">Step 3: model answer ' + ICON.arrow + "</button></div>" : "")
             : "") +
@@ -1218,8 +1225,8 @@
         app.innerHTML =
           '<section class="final-intro card">' +
           '<p class="eyebrow">Final Check</p>' +
-          '<h1 tabindex="-1">20 questions across all 16 topics</h1>' +
-          "<p>A random mock check with at least one question from every topic page. You’ll see your score, accuracy by topic, and an explanation for every miss at the end.</p>" +
+          '<h1 tabindex="-1">20 questions, all 16 topics</h1>' +
+          "<p>Multiple choice, picked at random, with at least one question from every topic. Answers and explanations come at the end, along with the topics worth another look.</p>" +
           '<p class="muted">' + esc(bestText("final")) + "</p>" +
           '<button type="button" class="btn btn-primary btn-lg" id="final-start">Start the Final Check ' + ICON.arrow + "</button>" +
           "</section>";
@@ -1321,7 +1328,7 @@
         '<section class="card results-hero">' +
         '<p class="eyebrow">Final Check · Results</p>' +
         '<h1 tabindex="-1">' + score + " / " + total + " correct</h1>" +
-        "<p>" + Math.round((score / total) * 100) + "% · " + (isBest ? "New best score!" : esc(bestText("final"))) + "</p>" +
+        "<p>" + Math.round((score / total) * 100) + "% · " + (isBest ? "That’s your best so far." : esc(bestText("final"))) + "</p>" +
         '<div class="btn-row"><button type="button" class="btn btn-primary" id="final-retake">Take a new set</button>' +
         '<a class="btn btn-ghost" href="#/learn">Back to Learn</a></div></section>' +
         (weak.length

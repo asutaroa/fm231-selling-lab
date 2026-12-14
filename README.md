@@ -1,4 +1,4 @@
-# FM231 Selling Lab
+# FM231 Review Notes
 
 An interactive review site for **FM231 Strategies of Selling** (Prof. Aram Sim, Fall 2026), Weeks 8–12: read the 16 topics, practice them in six modes, then take a 20-question Final Check.
 
